@@ -31,12 +31,18 @@ let mapG, solG, g3G, m4G;
 try { [mapG, solG, g3G, m4G] = await Promise.all(['map', 'soldier', 'g3', 'm4'].map(n => load(`assets/${n}.glb`))); }
 catch (e) { $('off').textContent = 'LOAD ERROR (use a web server / GitHub Pages)'; throw e; }
 
+async function fixSG(g) { const j = g.parser.json; for (let i = 0; i < (j.materials || []).length; i++) { const sg = j.materials[i].extensions?.KHR_materials_pbrSpecularGlossiness; if (!sg) continue;
+  const m = await g.parser.getDependency('material', i); if (sg.diffuseTexture) { const t = await g.parser.getDependency('texture', sg.diffuseTexture.index); t.colorSpace = THREE.SRGBColorSpace; m.map = t; }
+  if (sg.diffuseFactor) m.color.setRGB(sg.diffuseFactor[0], sg.diffuseFactor[1], sg.diffuseFactor[2]); if (m.metalness !== undefined) { m.metalness = 0; m.roughness = 1; } m.needsUpdate = true; } }
+await Promise.all([mapG, solG, g3G, m4G].map(fixSG));
 // ---------- map + collision ----------
 const mapRoot = mapG.scene; mapRoot.scale.setScalar(MAP_SCALE); scene.add(mapRoot); mapRoot.updateMatrixWorld(true);
-const mapMeshes = [];
-mapRoot.traverse(o => { if (o.isMesh) { o.geometry.boundsTree = new MeshBVH(o.geometry); mapMeshes.push(o);
-  (Array.isArray(o.material) ? o.material : [o.material]).forEach(m => { m.side = THREE.DoubleSide; if (m.metalness !== undefined) { m.metalness = 0; m.roughness = 1; } }); } });
-const box = new THREE.Box3().setFromObject(mapRoot);
+const mapMeshes = [], found = []; mapRoot.traverse(o => { if (o.isMesh) found.push(o); });
+for (const o of found) { o.geometry = o.geometry.clone(); o.geometry.applyMatrix4(o.matrixWorld); o.removeFromParent(); o.position.set(0, 0, 0); o.rotation.set(0, 0, 0); o.scale.set(1, 1, 1); o.updateMatrix(); scene.add(o);
+  o.geometry.boundsTree = new MeshBVH(o.geometry); mapMeshes.push(o);
+  (Array.isArray(o.material) ? o.material : [o.material]).forEach(m => { m.side = THREE.DoubleSide; if (m.metalness !== undefined) { m.metalness = 0; m.roughness = 1; } }); }
+const box = new THREE.Box3(); mapMeshes.forEach(m => { m.geometry.computeBoundingBox(); box.union(m.geometry.boundingBox); });
+console.log('map meshes', mapMeshes.length, 'bbox', box.min.toArray(), box.max.toArray());
 const rc = new THREE.Raycaster(); rc.firstHitOnly = true; const _o = new V(), _d = new V();
 function ray(ox, oy, oz, dx, dy, dz, len) { _o.set(ox, oy, oz); _d.set(dx, dy, dz); rc.set(_o, _d); rc.near = 0; rc.far = len; const h = rc.intersectObjects(mapMeshes, false); return h.length ? h[0].distance : Infinity; }
 
@@ -58,7 +64,9 @@ let navNodes = [];
   while (q.length) { const c = q.pop(); for (const m of c.n) if (!seen.has(m)) { seen.add(m); comp.push(m); q.push(m); } } if (comp.length > navNodes.length) navNodes = comp; } }
 const navSet = new Set(navNodes), byZ = [...navNodes].sort((a, b) => a.z - b.z), cut = Math.max(4, navNodes.length * .07 | 0);
 const spawns = [byZ.slice(0, cut), byZ.slice(-cut)];
-const spawnFor = t => { const n = spawns[t][rnd() * spawns[t].length | 0]; return new V(n.x + (rnd() - .5), n.y + .05, n.z + (rnd() - .5)); };
+console.log('nav nodes', navNodes.length);
+if (navNodes.length < 20) $('status').textContent = 'MAP NAV ERROR: send console log to developer';
+const spawnFor = t => { if (!spawns[t].length) return new V((box.min.x + box.max.x) / 2, box.max.y + 2, (box.min.z + box.max.z) / 2); const n = spawns[t][rnd() * spawns[t].length | 0]; return new V(n.x + (rnd() - .5), n.y + .05, n.z + (rnd() - .5)); };
 function nearestNode(x, z) { const i = Math.floor((x - box.min.x) / CS), j = Math.floor((z - box.min.z) / CS);
   for (let r = 0; r < 6; r++) { let b = null, bd = 1e9; for (let dj = -r; dj <= r; dj++) for (let di = -r; di <= r; di++) { const n = grid[(j + dj) * nx + i + di]; if (n && navSet.has(n)) { const d = (n.x - x) ** 2 + (n.z - z) ** 2; if (d < bd) { bd = d; b = n; } } } if (b) return b; } return navNodes[0]; }
 function bfs(a, b) { const prev = new Map([[a, null]]), q = [a]; let h = 0;
