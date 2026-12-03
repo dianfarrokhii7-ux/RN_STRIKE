@@ -1,6 +1,6 @@
 # RN STRIKE
 
-A browser FPS prototype built around your supplied GLB assets. Includes:
+A browser FPS prototype built around your supplied GLB assets. Three.js and GLTFLoader are served locally from the installed npm dependency (no runtime jsDelivr import). Includes:
 - Dust2 map and low-poly soldier model
 - M4 first-person weapon pack with Draw / Reload / Fire / Holster clips
 - Offline mode with bot opponents
@@ -9,7 +9,7 @@ A browser FPS prototype built around your supplied GLB assets. Includes:
 - Keyboard + mouse controls, touch controls, scoreboard, kill feed, responsive HUD
 
 ## Run locally
-Requires Node.js 20+.
+Requires Node.js 20+. Run `npm install` to install Express, Socket.IO and Three.js. The browser loads Three.js locally from the same server.
 
 ```bash
 npm install
