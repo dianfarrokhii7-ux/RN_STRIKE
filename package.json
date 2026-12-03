@@ -6,7 +6,9 @@
   "type": "module",
   "scripts": {
     "start": "node server.js",
-    "dev": "node server.js"
+    "dev": "node server.js",
+    "postinstall": "node scripts/copy-vendor.js",
+    "prestart": "node scripts/copy-vendor.js"
   },
   "engines": {
     "node": ">=20"

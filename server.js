@@ -9,11 +9,8 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const app = express();
 const server = http.createServer(app);
 const io = new Server(server, { cors: { origin: "*" }, pingInterval: 10000, pingTimeout: 20000 });
-// Serve Three.js and its GLTFLoader from the installed npm package.
-app.use("/vendor", express.static(path.join(__dirname, "node_modules/three/build"), { maxAge: "1d" }));
-app.get("/vendor/GLTFLoader.js", (_req, res) => {
-  res.sendFile(path.join(__dirname, "node_modules/three/examples/jsm/loaders/GLTFLoader.js"));
-});
+// Serve browser modules copied into public/vendor during install/start.
+app.use("/vendor", express.static(path.join(__dirname, "public/vendor"), { maxAge: "1d", fallthrough: false }));
 app.use(express.static(path.join(__dirname, "public"), { maxAge: "1h" }));
 app.get("/health", (_req, res) => res.json({ ok: true, game: "RN STRIKE" }));
 app.get("/api/status", (_req, res) => res.json({ online: true, players: io.engine.clientsCount }));
