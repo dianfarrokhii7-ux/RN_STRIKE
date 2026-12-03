@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#080d16"><title>RN STRIKE</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<div id="loading"><div class="brand">RN<span>STRIKE</span></div><div class="loadline"><i id="loadbar"></i></div><small id="loadtext">INITIALIZING COMBAT SYSTEMS...</small></div>
+<div id="menu" class="screen hidden">
+  <div class="menu-bg"></div><div class="menu-content">
+    <div class="brand">RN<span>STRIKE</span><b>TACTICAL COMBAT</b></div>
+    <div class="tagline">NO MERCY. NO RETREAT.</div>
+    <div class="mode-grid">
+      <button class="mode-card selected" data-mode="offline"><strong>01</strong><span>OFFLINE</span><small>TRAINING • AI COMBAT</small></button>
+      <button class="mode-card" data-mode="online"><strong>02</strong><span>ONLINE</span><small>REAL PLAYERS • LIVE ROOMS</small></button>
+    </div>
+    <div class="setup">
+      <label>CALLSIGN<input id="playername" maxlength="16" value="OPERATOR"></label>
+      <label>TEAM<select id="team"><option>RN GROUP</option><option>STRIKE GROUP</option></select></label>
+      <label id="botslabel">BOT COUNT<select id="botcount"><option value="4">4 OPERATORS</option><option value="8" selected>8 OPERATORS</option><option value="12">12 OPERATORS</option></select></label>
+      <label id="roomlabel" class="hidden">ROOM CODE<input id="room" maxlength="16" value="PUBLIC"></label>
+    </div>
+    <button id="play" class="play-btn">DEPLOY <span>→</span></button>
+    <div class="menu-foot"><span>RN GROUP <i>VS</i> STRIKE GROUP</span><span>BUILD 1.0.0 • DUST II</span></div>
+  </div>
+</div>
+<div id="game" class="hidden">
+  <canvas id="view"></canvas>
+  <div id="hud">
+    <div class="topbar"><div class="team-score blue">RN GROUP <b id="blueScore">0</b></div><div class="round">ROUND 01 <small id="timer">02:00</small></div><div class="team-score red"><b id="redScore">0</b> STRIKE GROUP</div></div>
+    <div class="crosshair"><i></i><i></i><i></i><i></i></div>
+    <div class="feed" id="feed"></div>
+    <div class="bottom-left"><div class="hp"><b id="health">100</b><small>HEALTH</small></div><div class="armor"><b>100</b><small>ARMOR</small></div></div>
+    <div class="bottom-right"><div class="weapon-name"><span id="weaponName">M4A1</span> <small>1 / 2 SWITCH WEAPON</small></div><div class="ammo"><b id="ammo">30</b><span>/ 90</span></div></div>
+    <div id="hint">WASD MOVE · MOUSE AIM · CLICK FIRE · R RELOAD · F FULLSCREEN</div>
+    <button id="leave">✕ EXIT</button>
+    <div id="mobile-controls"><div id="joystick"><div id="stick"></div></div><div class="mobile-actions"><button id="fireTouch">FIRE</button><button id="reloadTouch">RELOAD</button></div></div>
+    <div id="center-message"></div>
+  </div>
+</div>
+<script src="/socket.io/socket.io.js"></script>
+<script type="module" src="/game.js"></script>
+</body></html>
